@@ -3,6 +3,7 @@ import { Outfit } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import { Toaster } from "react-hot-toast";
+import ClientLoaderWrapper from "@/components/ClientLoaderWrapper";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -22,9 +23,11 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body className={`${outfit.variable} antialiased`}>
-        <Navbar />
-        {children}
-        <Toaster position="top-right" />
+        <ClientLoaderWrapper>
+          <Navbar />
+          {children}
+          <Toaster position="top-right" />
+        </ClientLoaderWrapper>
       </body>
     </html>
   );

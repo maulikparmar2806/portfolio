@@ -38,8 +38,8 @@ export default function Navbar() {
     return (
         <>
             <nav
-                className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 h-20 ${isScrolled ? "glass py-4 border-none" : "bg-transparent py-6"
-                    }`}
+                className={`fixed top-0 left-0 right-0 transition-all duration-300 h-20 ${isScrolled ? "glass py-4 border-none shadow-lg" : "bg-transparent py-6"
+                    } ${isMenuOpen ? "z-[100]" : "z-50"}`}
             >
                 <div className="max-w-7xl mx-auto px-6 mt-2 flex justify-between items-center">
                     <Link
@@ -65,40 +65,21 @@ export default function Navbar() {
 
                     {/* Mobile Menu Button */}
                     <button
-                        className="md:hidden text-white p-2 focus:outline-none z-50 relative"
+                        className="md:hidden text-white p-2 focus:outline-none z-[70] relative group"
                         onClick={() => setIsMenuOpen(!isMenuOpen)}
                         aria-label="Toggle menu"
                     >
                         {isMenuOpen ? (
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M6 18L18 6M6 6l12 12"
-                                />
-                            </svg>
+                            <div className="relative w-6 h-6 flex items-center justify-center">
+                                <span className="absolute w-6 h-[2px] bg-white rotate-45 transition-transform duration-300"></span>
+                                <span className="absolute w-6 h-[2px] bg-white -rotate-45 transition-transform duration-300"></span>
+                            </div>
                         ) : (
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M4 6h16M4 12h16m-7 6h7"
-                                />
-                            </svg>
+                            <div className="flex flex-col gap-1.5 items-end group-hover:items-center transition-all duration-300">
+                                <span className="w-6 h-[2.5px] bg-white rounded-full transition-all duration-300 group-hover:bg-primary"></span>
+                                <span className="w-4 h-[2.5px] bg-white rounded-full transition-all duration-300 group-hover:w-6 group-hover:bg-primary"></span>
+                                <span className="w-6 h-[2.5px] bg-white rounded-full transition-all duration-300 group-hover:bg-primary"></span>
+                            </div>
                         )}
                     </button>
                 </div>
@@ -106,14 +87,14 @@ export default function Navbar() {
 
             {/* Mobile Menu Backdrop */}
             <div
-                className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300 ${isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+                className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-[80] md:hidden transition-opacity duration-300 ${isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
                     }`}
                 onClick={() => setIsMenuOpen(false)}
             />
 
             {/* Mobile Menu Side Drawer */}
             <div
-                className={`fixed top-0 right-0 bottom-0 w-[300px] glass z-50 md:hidden border-l border-white/10 transition-transform duration-300 ease-in-out ${isMenuOpen ? "translate-x-0" : "translate-x-full"
+                className={`fixed top-0 right-0 bottom-0 w-[300px] glass z-[90] md:hidden border-l border-white/10 transition-transform duration-300 ease-in-out ${isMenuOpen ? "translate-x-0" : "translate-x-full"
                     }`}
             >
                 <div className="flex flex-col p-8 pt-24 gap-6">
@@ -121,7 +102,7 @@ export default function Navbar() {
                         <Link
                             key={link.name}
                             href={link.href}
-                            className="text-xl font-medium text-text-secondary hover:text-white transition-colors border-b border-white/5 pb-2"
+                            className="text-xl font-medium text-text-secondary hover:text-white transition-colors border-b border-white/5 pb-2 hover:border-primary/30"
                             onClick={() => setIsMenuOpen(false)}
                         >
                             {link.name}

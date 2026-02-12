@@ -52,10 +52,10 @@ export default function Home() {
           </div>
         </div>
         <div className="flex-1 flex justify-center items-center relative animate-in fade-in zoom-in duration-1000">
-          <div className="relative w-[260px] h-[260px] md:w-[380px] md:h-[380px] md:translate-x-8">
+          <div className="relative w-[220px] h-[220px] md:w-[320px] md:h-[320px] md:translate-x-8">
             {/* Decorative background element */}
             <div className="absolute inset-0 bg-primary/20 rounded-full blur-3xl -z-10 animate-pulse"></div>
-            <div className="w-full h-full rounded-full border-2 border-primary/30 p-4 ring-offset-4 ring-offset-background">
+            <div className="w-full h-full rounded-full border-2 border-primary/30 p-3 ring-offset-4 ring-offset-background">
               <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-surface shadow-2xl">
                 <Image
                   src="/profile.jpeg"

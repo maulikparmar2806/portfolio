@@ -26,6 +26,41 @@ body {
   scroll-behavior: smooth;
 }
 
+@keyframes progress {
+  0% {
+    width: 0%;
+    left: 0;
+  }
+
+  50% {
+    width: 70%;
+    left: 15%;
+  }
+
+  100% {
+    width: 0%;
+    left: 100%;
+  }
+}
+
+.animate-progress {
+  animation: progress 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
 @layer utilities {
   .glass {
     background: rgba(38, 38, 38, 0.8);
@@ -38,16 +73,6 @@ body {
 
   .text-gradient {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-500;
-  }
-
-  @keyframes shimmer {
-    100% {
-      transform: translateX(100%);
-    }
-  }
-
-  .animate-shimmer {
-    animation: shimmer 1.5s infinite;
   }
 }
 

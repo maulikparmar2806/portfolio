@@ -11,7 +11,7 @@ export default function ContactForm() {
         setIsSubmitting(true);
 
         // Simulate API call
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await new Promise((resolve) => setTimeout(resolve, 2000));
 
         toast.success("Thank you for reaching out. I'll be in touch soon.", {
             style: {
@@ -34,47 +34,90 @@ export default function ContactForm() {
         <form onSubmit={handleSubmit} className="bg-surface p-8 rounded-2xl border border-border space-y-6 overflow-hidden">
             <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                        <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">Full Name</label>
+                    {/* Full Name Field */}
+                    <div className="relative group overflow-hidden">
                         <input
                             required
                             type="text"
-                            placeholder="John Doe"
-                            className="w-full bg-background border border-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary transition-all duration-300 focus:ring-1 focus:ring-primary/50"
+                            id="full_name"
+                            placeholder=" "
+                            className="peer w-full bg-background border border-border rounded-xl px-4 pt-6 pb-2 text-white focus:outline-none focus:border-primary transition-all duration-300 focus:ring-1 focus:ring-primary/50"
                         />
+                        <label
+                            htmlFor="full_name"
+                            className="absolute left-4 top-4 text-[10px] font-extrabold text-text-secondary uppercase tracking-[0.2em] transition-all duration-300 pointer-events-none 
+                            peer-placeholder-shown:top-4 peer-placeholder-shown:text-xs
+                            peer-focus:top-2 peer-focus:text-[10px] peer-focus:text-primary 
+                            peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:text-[10px]"
+                        >
+                            Full Name
+                        </label>
                     </div>
-                    <div className="space-y-2">
-                        <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">Email Address</label>
+
+                    {/* Email Field */}
+                    <div className="relative group overflow-hidden">
                         <input
                             required
                             type="email"
-                            placeholder="john@example.com"
-                            className="w-full bg-background border border-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary transition-all duration-300 focus:ring-1 focus:ring-primary/50"
+                            id="email"
+                            placeholder=" "
+                            className="peer w-full bg-background border border-border rounded-xl px-4 pt-6 pb-2 text-white focus:outline-none focus:border-primary transition-all duration-300 focus:ring-1 focus:ring-primary/50"
                         />
+                        <label
+                            htmlFor="email"
+                            className="absolute left-4 top-4 text-[10px] font-extrabold text-text-secondary uppercase tracking-[0.2em] transition-all duration-300 pointer-events-none 
+                            peer-placeholder-shown:top-4 peer-placeholder-shown:text-xs
+                            peer-focus:top-2 peer-focus:text-[10px] peer-focus:text-primary 
+                            peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:text-[10px]"
+                        >
+                            Email
+                        </label>
                     </div>
                 </div>
-                <div className="space-y-2">
-                    <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">Subject</label>
+
+                {/* Subject Field */}
+                <div className="relative group overflow-hidden">
                     <input
                         required
                         type="text"
-                        placeholder="Project Inquiry"
-                        className="w-full bg-background border border-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary transition-all duration-300 focus:ring-1 focus:ring-primary/50"
+                        id="subject"
+                        placeholder=" "
+                        className="peer w-full bg-background border border-border rounded-xl px-4 pt-6 pb-2 text-white focus:outline-none focus:border-primary transition-all duration-300 focus:ring-1 focus:ring-primary/50"
                     />
+                    <label
+                        htmlFor="subject"
+                        className="absolute left-4 top-4 text-[10px] font-extrabold text-text-secondary uppercase tracking-[0.2em] transition-all duration-300 pointer-events-none 
+                        peer-placeholder-shown:top-4 peer-placeholder-shown:text-xs
+                        peer-focus:top-2 peer-focus:text-[10px] peer-focus:text-primary 
+                        peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:text-[10px]"
+                    >
+                        Subject
+                    </label>
                 </div>
-                <div className="space-y-2">
-                    <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">Message</label>
+
+                {/* Message Field */}
+                <div className="relative group overflow-hidden">
                     <textarea
                         required
-                        rows={4}
-                        placeholder="Tell me about your project..."
-                        className="w-full bg-background border border-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary transition-all duration-300 focus:ring-1 focus:ring-primary/50 resize-none"
+                        id="message"
+                        rows={5}
+                        placeholder=" "
+                        className="peer w-full bg-background border border-border rounded-xl px-4 pt-7 pb-2 text-white focus:outline-none focus:border-primary transition-all duration-300 focus:ring-1 focus:ring-primary/50 resize-none"
                     ></textarea>
+                    <label
+                        htmlFor="message"
+                        className="absolute left-4 top-4 text-[10px] font-extrabold text-text-secondary uppercase tracking-[0.2em] transition-all duration-300 pointer-events-none 
+                        peer-placeholder-shown:top-5 peer-placeholder-shown:text-xs
+                        peer-focus:top-2 peer-focus:text-[10px] peer-focus:text-primary 
+                        peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:text-[10px]"
+                    >
+                        Your Message
+                    </label>
                 </div>
                 <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full group relative py-4 bg-primary hover:bg-emerald-600 disabled:bg-emerald-800 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-all duration-300 flex items-center justify-center gap-3 overflow-hidden shadow-lg hover:shadow-primary/20"
+                    className="w-fit min-w-[160px] px-6 mx-auto group relative py-3.5 bg-primary hover:bg-emerald-600 disabled:bg-emerald-800 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-all duration-300 flex items-center justify-center gap-3 overflow-hidden shadow-lg hover:shadow-primary/20"
                 >
                     <span className={`flex items-center gap-3 transition-all duration-300 ${isSubmitting ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'}`}>
                         {isSubmitting ? 'Sending...' : 'Send Message'}
