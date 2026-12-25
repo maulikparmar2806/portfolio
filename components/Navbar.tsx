@@ -1,115 +1,180 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import ThemeToggle from "./ThemeToggle";
+import Logo from "./Logo";
+import MeetIcon from "./MeetIcon";
+import MobileMenu from "./MobileMenu";
+import { useIsScrolled } from "@/hooks/useIsScrolled";
+import { useActiveSection } from "@/hooks/useActiveSection";
+import {
+    getSectionFromPath,
+    isPortfolioHomePath,
+    NAV_LINKS,
+    NAV_SECTION_IDS,
+    scrollToSection,
+    scrollToTop,
+    stripUrlHash,
+    type NavLinkItem,
+} from "@/lib/navigation";
+
+const MOBILE_MENU_ID = "mobile-menu";
 
 export default function Navbar() {
-    const [isScrolled, setIsScrolled] = useState(false);
+    const pathname = usePathname();
+    const isHome = isPortfolioHomePath(pathname);
+    const isScrolled = useIsScrolled();
+    const activeSection = useActiveSection(NAV_SECTION_IDS, isHome);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const closeMenu = useCallback(() => setIsMenuOpen(false), []);
 
+    // Scroll to the matching section on direct visits (e.g. /about) and keep URLs hash-free.
     useEffect(() => {
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 20);
-        };
-        window.addEventListener("scroll", handleScroll);
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, []);
+        if (!isHome) return;
+        const pathSection = getSectionFromPath(pathname);
+        const hashId = window.location.hash.replace("#", "");
+        stripUrlHash();
+        const target = pathSection || hashId;
 
-    // Prevent body scroll when menu is open
-    useEffect(() => {
-        if (isMenuOpen) {
-            document.body.style.overflow = "hidden";
-        } else {
-            document.body.style.overflow = "unset";
+        // The home intro loader mounts page sections ~2s late, so retry briefly until the target exists.
+        let interval: number | undefined;
+        let timeout: number | undefined;
+        if (target) {
+            const tryScroll = () => {
+                if (document.getElementById(target)) {
+                    scrollToSection(target, 0, true);
+                    window.clearInterval(interval);
+                }
+            };
+            tryScroll();
+            interval = window.setInterval(tryScroll, 100);
+            timeout = window.setTimeout(() => window.clearInterval(interval), 3000);
         }
-    }, [isMenuOpen]);
+        const onHashChange = () => stripUrlHash();
+        window.addEventListener("hashchange", onHashChange);
+        return () => {
+            window.removeEventListener("hashchange", onHashChange);
+            window.clearInterval(interval);
+            window.clearTimeout(timeout);
+        };
+    }, [isHome, pathname]);
 
-    const navLinks = [
-        { name: "Home", href: "/" },
-        { name: "Services", href: "/#services" },
-        { name: "Experience", href: "/#experience" },
-        { name: "Projects", href: "/#projects" },
-        // { name: "Skills", href: "/#skills" },
-        // { name: "Education", href: "/#education" },
-        { name: "Dev Ledger", href: "/dev-ledger" },
-        { name: "Contact", href: "/#contact" },
-    ];
+    const isActive = (link: NavLinkItem) => activeSection === link.section;
+
+    if (!isHome) return null;
 
     return (
         <>
-            <nav
-                className={`fixed top-0 left-0 right-0 transition-all duration-300 h-20 ${isScrolled ? "glass py-4 border-none shadow-lg" : "bg-transparent py-6"
-                    } ${isMenuOpen ? "z-[100]" : "z-50"}`}
+            <header
+                className={`fixed inset-x-0 px-4 transition-all duration-300 ${isScrolled ? "top-3" : "top-5"} ${isMenuOpen ? "z-[100]" : "z-50"}`}
             >
-                <div className="max-w-7xl mx-auto px-6 mt-2 flex justify-between items-center">
+                <nav
+                    data-scrolled={isScrolled ? "true" : "false"}
+                    className={`max-w-5xl mx-auto rounded-xl border px-3 py-2 grid grid-cols-[auto_1fr_auto] items-center gap-4 transition-all duration-300 hover:border-emerald-500/45 ${isScrolled
+                        ? "bg-zinc-900/75 border-white/15 backdrop-blur-xl shadow-2xl shadow-black/30"
+                        : "bg-transparent border-white/10 backdrop-blur-md"
+                        }`}
+                >
                     <Link
                         href="/"
-                        className="text-4xl font-bold tracking-tight text-white focus:outline-none"
-                        onClick={() => setIsMenuOpen(false)}
+                        className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 hover:opacity-90 transition-opacity"
+                        onClick={(e) => {
+                            closeMenu();
+                            if (!isHome) return;
+                            e.preventDefault();
+                            scrollToTop();
+                        }}
+                        aria-label="Maulik Parmar Home"
                     >
-                        MP<span className="text-primary">.</span>
+                        <Logo showWordmark={false} size={34} />
                     </Link>
 
-                    {/* Desktop Menu */}
-                    <div className="hidden md:flex gap-8">
-                        {navLinks.map((link) => (
-                            <Link
-                                key={link.name}
-                                href={link.href}
-                                className="text-lg font-medium text-text-secondary hover:text-white transition-colors"
-                            >
-                                {link.name}
-                            </Link>
-                        ))}
+                    {/* Desktop Links */}
+                    <ul className="hidden md:flex items-center justify-center gap-1">
+                        {NAV_LINKS.map((link) => {
+                            const active = isActive(link);
+                            return (
+                                <li key={link.name}>
+                                    <Link
+                                        href={link.href}
+                                        onClick={(e) => {
+                                            if (!isHome) return;
+                                            e.preventDefault();
+                                            scrollToSection(link.section);
+                                        }}
+                                        aria-current={active ? "page" : undefined}
+                                        className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border font-mono text-xs font-medium tracking-wider transition-all duration-200 ${active
+                                            ? "text-white bg-emerald-500/10 border-emerald-500/35"
+                                            : "text-zinc-400 border-transparent hover:text-white hover:border-emerald-500/40"
+                                            }`}
+                                    >
+                                        <span
+                                            aria-hidden="true"
+                                            className={`transition-opacity duration-200 ${active ? "text-emerald-500 opacity-100" : "opacity-0"}`}
+                                        >
+                                            {">"}
+                                        </span>
+                                        {link.name}
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+
+                    {/* Desktop Actions */}
+                    <div className="hidden md:flex items-center gap-3.5 justify-self-end">
+                        <ThemeToggle />
+                        <Link
+                            href="/contact"
+                            onClick={(e) => {
+                                if (!isHome) return;
+                                e.preventDefault();
+                                scrollToSection("contact");
+                            }}
+                            className="group inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-transparent px-4 py-1.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-emerald-500 hover:border-emerald-500 hover:text-white hover:shadow-lg hover:shadow-emerald-500/25"
+                        >
+                            <MeetIcon className="text-emerald-500 transition-all duration-300 group-hover:scale-110 group-hover:text-white" />
+                            Let&apos;s Meet
+                        </Link>
                     </div>
 
-                    {/* Mobile Menu Button */}
-                    <button
-                        className="md:hidden text-white p-2 focus:outline-none z-[70] relative group"
-                        onClick={() => setIsMenuOpen(!isMenuOpen)}
-                        aria-label="Toggle menu"
-                    >
-                        {isMenuOpen ? (
-                            <div className="relative w-6 h-6 flex items-center justify-center">
-                                <span className="absolute w-6 h-[2px] bg-white rotate-45 transition-transform duration-300"></span>
-                                <span className="absolute w-6 h-[2px] bg-white -rotate-45 transition-transform duration-300"></span>
-                            </div>
-                        ) : (
-                            <div className="flex flex-col gap-1.5 items-end group-hover:items-center transition-all duration-300">
-                                <span className="w-6 h-[2.5px] bg-white rounded-full transition-all duration-300 group-hover:bg-primary"></span>
-                                <span className="w-4 h-[2.5px] bg-white rounded-full transition-all duration-300 group-hover:w-6 group-hover:bg-primary"></span>
-                                <span className="w-6 h-[2.5px] bg-white rounded-full transition-all duration-300 group-hover:bg-primary"></span>
-                            </div>
-                        )}
-                    </button>
-                </div>
-            </nav>
-
-            {/* Mobile Menu Backdrop */}
-            <div
-                className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-[80] md:hidden transition-opacity duration-300 ${isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-                    }`}
-                onClick={() => setIsMenuOpen(false)}
-            />
-
-            {/* Mobile Menu Side Drawer */}
-            <div
-                className={`fixed top-0 right-0 bottom-0 w-[300px] glass z-[90] md:hidden border-l border-white/10 transition-transform duration-300 ease-in-out ${isMenuOpen ? "translate-x-0" : "translate-x-full"
-                    }`}
-            >
-                <div className="flex flex-col p-8 pt-24 gap-6">
-                    {navLinks.map((link) => (
-                        <Link
-                            key={link.name}
-                            href={link.href}
-                            className="text-xl font-medium text-text-secondary hover:text-white transition-colors border-b border-white/5 pb-2 hover:border-primary/30"
-                            onClick={() => setIsMenuOpen(false)}
+                    {/* Mobile Actions */}
+                    <div className="md:hidden col-start-3 flex items-center gap-2">
+                        <ThemeToggle />
+                        <button
+                            type="button"
+                            className="group relative flex h-10 w-10 items-center justify-center rounded-lg text-primary transition-colors hover:text-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                            onClick={() => setIsMenuOpen((open) => !open)}
+                            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+                            aria-expanded={isMenuOpen}
+                            aria-controls={MOBILE_MENU_ID}
                         >
-                            {link.name}
-                        </Link>
-                    ))}
-                </div>
-            </div>
+                            <span aria-hidden="true" className="relative block h-4 w-6">
+                                <span
+                                    className={`absolute right-0 h-[2.5px] w-6 rounded-full bg-current transition-all duration-300 motion-reduce:transition-none ${isMenuOpen ? "top-[7px] rotate-45" : "top-0"}`}
+                                />
+                                <span
+                                    className={`absolute right-0 top-[7px] h-[2.5px] rounded-full bg-current transition-all duration-300 motion-reduce:transition-none ${isMenuOpen ? "w-0 opacity-0" : "w-4 group-hover:w-6"}`}
+                                />
+                                <span
+                                    className={`absolute right-0 h-[2.5px] w-6 rounded-full bg-current transition-all duration-300 motion-reduce:transition-none ${isMenuOpen ? "top-[7px] -rotate-45" : "top-[14px]"}`}
+                                />
+                            </span>
+                        </button>
+                    </div>
+                </nav>
+            </header>
+
+            <MobileMenu
+                id={MOBILE_MENU_ID}
+                links={NAV_LINKS}
+                activeSection={activeSection}
+                isHome={isHome}
+                isOpen={isMenuOpen}
+                onClose={closeMenu}
+            />
         </>
     );
 }

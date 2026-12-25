@@ -1,27 +1,34 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import Loader from "./Loader";
+import { useTimedVisibility } from "@/hooks/useTimedVisibility";
+import { LoaderReadyContext } from "@/hooks/useLoaderReady";
+import { getLoaderDuration } from "@/lib/loader";
 
+interface ClientLoaderWrapperProps {
+  children: ReactNode;
+  /** Override the route-based duration in milliseconds. */
+  durationMs?: number;
+}
+
+/**
+ * Children are always rendered (so the page is in the server HTML for crawlers);
+ * the loader covers them and their CSS animations stay paused until it hides.
+ */
 export default function ClientLoaderWrapper({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
-    const [loading, setLoading] = useState(true);
+  children,
+  durationMs,
+}: ClientLoaderWrapperProps) {
+  const pathname = usePathname();
+  const resolvedDuration = durationMs ?? getLoaderDuration(pathname);
+  const loading = useTimedVisibility(resolvedDuration);
 
-    useEffect(() => {
-        // Simulate a brief minimum loading time for a premium feel
-        const timer = setTimeout(() => {
-            setLoading(false);
-        }, 2000);
-
-        return () => clearTimeout(timer);
-    }, []);
-
-    if (loading) {
-        return <Loader />;
-    }
-
-    return <>{children}</>;
+  return (
+    <LoaderReadyContext.Provider value={!loading}>
+      <div className={loading ? "contents loader-pending" : "contents"}>{children}</div>
+      {loading && <Loader />}
+    </LoaderReadyContext.Provider>
+  );
 }

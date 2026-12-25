@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { useLoaderReady } from '@/hooks/useLoaderReady';
 
 interface TextSegment {
     text: string;
@@ -25,13 +26,15 @@ const Typewriter: React.FC<TypewriterProps> = ({
     );
     const [currentSegmentIndex, setCurrentSegmentIndex] = useState(0);
     const [isStarted, setIsStarted] = useState(false);
+    const loaderReady = useLoaderReady();
 
     useEffect(() => {
+        if (!loaderReady) return;
         const startTimeout = setTimeout(() => {
             setIsStarted(true);
         }, delay);
         return () => clearTimeout(startTimeout);
-    }, [delay]);
+    }, [delay, loaderReady]);
 
     useEffect(() => {
         if (!isStarted || currentSegmentIndex >= segments.length) return;
@@ -49,9 +52,10 @@ const Typewriter: React.FC<TypewriterProps> = ({
                 });
             }, speed);
             return () => clearTimeout(timeout);
-        } else {
-            setCurrentSegmentIndex(prev => prev + 1);
         }
+
+        const advanceTimeout = setTimeout(() => setCurrentSegmentIndex(prev => prev + 1), speed);
+        return () => clearTimeout(advanceTimeout);
     }, [displayedSegments, segments, speed, isStarted, currentSegmentIndex]);
 
     return (
